@@ -1,0 +1,8 @@
+node_modules
+.git
+.env
+*.md
+test
+Jenkinsfile
+coverage
+.DS_Store

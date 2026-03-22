@@ -1,0 +1,37 @@
+# CI no GitLab: um único job — fácil de seguir nos logs.
+# Requisito: projeto no GitLab com runner (partilhado ou teu).
+
+stages:
+  - test
+
+image: node:20-bookworm
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - node_modules/
+
+variables:
+  NPM_CONFIG_FUND: "false"
+  NPM_CONFIG_AUDIT: "false"
+
+ci:
+  stage: test
+  script:
+    - npm ci
+    - npm audit --audit-level=high
+    - npm run lint
+    - npm test
+
+# Docker no GitLab: precisa de runner com Docker. Exemplo comentado:
+# docker-build:
+#   stage: test
+#   image: docker:27-cli
+#   services:
+#     - docker:27-dind
+#   variables:
+#     DOCKER_TLS_CERTDIR: "/certs"
+#   script:
+#     - docker build -t calculadora-api:ci .
