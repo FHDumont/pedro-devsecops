@@ -81,7 +81,13 @@ Após fazer push para o GitHub, consulta o separador **Actions** do repositório
 
 ### GitLab CI
 
-Ficheiro [`.gitlab-ci.yml`](.gitlab-ci.yml): um job `ci` com os mesmos passos Node (sem build Docker por defeito; exemplo comentado no ficheiro).
+Ficheiro [`.gitlab-ci.yml`](.gitlab-ci.yml) com estágios **test** → **build** → **deploy**:
+
+1. **test** — `npm ci`, `npm audit`, lint, testes  
+2. **build** — `docker build` e push para o **Container Registry** do projeto (`$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA` e `latest`) — só em `main` / `master`  
+3. **deploy** — `scp` do script [`scripts/gitlab-ec2-deploy.sh`](scripts/gitlab-ec2-deploy.sh) para a EC2 e execução por SSH: login no registry, `docker pull`, reinício do contentor `calculadora` na porta `80` — só em `main` / `master`
+
+Configura no GitLab **Settings → CI/CD → Variables** (lista completa no cabeçalho do YAML): `EC2_HOST`, `EC2_USER`, `SSH_PRIVATE_KEY` (tipo **File**), `REGISTRY_DEPLOY_USER` e `REGISTRY_DEPLOY_PASSWORD` (Deploy Token com *read_registry* para a EC2 poder fazer pull). Na instância, o utilizador SSH deve conseguir correr `docker` (grupo `docker` ou equivalente).
 
 ### Jenkins (opcional)
 
@@ -103,7 +109,8 @@ O [`Jenkinsfile`](Jenkinsfile) é uma alternativa quando existe um servidor Jenk
 ├── test/
 │   └── api.test.js
 ├── scripts/
-│   └── ec2-docker-bootstrap.sh
+│   ├── ec2-docker-bootstrap.sh
+│   └── gitlab-ec2-deploy.sh   # usado pelo deploy no GitLab CI
 ├── .github/workflows/ci.yml
 ├── .gitlab-ci.yml
 ├── Dockerfile
